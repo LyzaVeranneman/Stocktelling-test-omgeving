@@ -30,6 +30,7 @@ button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 button.ok{border-color:var(--pos);color:var(--pos)}button.no{border-color:var(--bad);color:var(--bad)}
 .hint{color:var(--mut);font-size:12px}
 .err{color:var(--bad);font-size:13px}
+.saved{color:var(--pos);font-weight:600;font-size:13px}
 .chk{font-size:12px;margin-top:4px;min-height:16px}.chk.ok{color:var(--pos)}.chk.no{color:var(--bad)}.chk.warn{color:var(--warn)}
 .top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--bd)}
 .top div{max-width:1100px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
@@ -96,7 +97,7 @@ main{padding:0;max-width:none}#detail{border:0;padding:0;margin:0}.sheet{border:
 <div class="card" id="edit" hidden></div>
 <div class="card" id="detail" hidden></div>
 <div class="card"><div class="wrap" id="list"><p class="hint">Laden…</p></div></div>
-<p class="hint">Een hotel vult een refund in en sluit ze af wanneer ze klaar is voor betaling. Een afgesloten refund kan het hotel niet meer wijzigen. De beheerder zet ze op uitbetaald of geweigerd, of heropent ze. Elk hotel ziet enkel zijn eigen refunds.</p>
+<p class="hint">Een hotel vult een refund in en dient ze in wanneer ze klaar is voor betaling. Een ingediende refund kan het hotel niet meer wijzigen. De beheerder zet ze op uitbetaald of geweigerd, of heropent ze. Elk hotel ziet enkel zijn eigen refunds.</p>
 </main>
 <script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){})})</script>
 <script src="../gedeeld/supabase.min.js"></script>
@@ -104,8 +105,8 @@ main{padding:0;max-width:none}#detail{border:0;padding:0;margin:0}.sheet{border:
 <script src="../gedeeld/supabase-adapter.js"></script>
 <script>
 // Refunds-module. Gegevens in de tabellen refunds en hotel_info (zie database/refunds.sql).
-var KEY="stocktelling-hotel",ST={open:"Open",afgesloten:"Afgesloten",uitbetaald:"Uitbetaald",geweigerd:"Geweigerd"};
-var sb=null,db=null,isAdmin=false,myId="",H={},hid="",R=[],INFO={},flt="open",openId="",editId=null,chan=null,missing=false,busy=false;
+var KEY="stocktelling-hotel",ST={open:"Open",afgesloten:"Ingediend",uitbetaald:"Uitbetaald",geweigerd:"Geweigerd"};
+var saved="",sb=null,db=null,isAdmin=false,myId="",H={},hid="",R=[],INFO={},flt="open",openId="",editId=null,chan=null,missing=false,busy=false;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 var fm=new Intl.NumberFormat("nl-BE",{style:"currency",currency:"EUR"});
@@ -219,7 +220,7 @@ var h='<h2>'+(editId?"Refund aanpassen":"Nieuwe refund")+' · '+esc(hname(r.hote
 +field("f-med","Mededeling",r.mededeling,'maxlength="140"',true)
 +field("f-reden","Reden voor terugstorting",r.reden,"ta",true)
 +field("f-gm","General Manager",r.gm,'maxlength="100"')
-+'</div><p class="err" id="f-err"></p><div class="acts"><button id="f-save">Opslaan als open</button><button class="p" id="f-close">Opslaan en afsluiten</button><button id="f-cancel">Annuleren</button></div>';
++'</div><p class="err" id="f-err"></p><div class="acts"><button id="f-save">Opslaan (nog niet indienen)</button><button class="p" id="f-close">Opslaan en indienen</button><button id="f-cancel">Annuleren</button></div>';
 $("edit").innerHTML=h;$("edit").hidden=false;$("edit").scrollIntoView({behavior:"smooth",block:"start"});$("f-naam").focus();
 $("f-iban").oninput=$("f-bic").oninput=liveCheck;
 $("f-iban").onblur=function(){var v=clean(this.value);if(v)this.value=ibanFmt(v)};$("f-bic").onblur=function(){this.value=clean(this.value)};
@@ -240,15 +241,15 @@ return{o:o,e:e};
 function save(close){
 if(busy)return;var f=readForm();
 if(f.e.length){$("f-err").textContent="Vul nog in: "+f.e.join(", ")+".";return}
-if(close&&!confirm("Refund afsluiten? Daarna kan het hotel ze niet meer wijzigen."))return;
+if(close&&!confirm("Refund indienen? Daarna kan het hotel ze niet meer wijzigen."))return;
 var o=f.o,q;if(close)o.status="afgesloten";
 busy=true;$("f-err").textContent="Opslaan…";
 if(editId)q=sb.from("refunds").update(o).eq("id",editId).select();
 else{o.hotel_id=hid;o.status=close?"afgesloten":"open";q=sb.from("refunds").insert(o).select()}
 q.then(function(r){busy=false;
 if(r.error)throw r.error;
-if(!r.data||!r.data.length)throw new Error("Niet toegestaan: deze refund is intussen afgesloten.");
-var id=r.data[0].id;closePanels();
+if(!r.data||!r.data.length)throw new Error("Niet toegestaan: deze refund is intussen ingediend.");
+var id=r.data[0].id;closePanels();saved=r.data[0].status==="afgesloten"?"\u2713 Opgeslagen en ingediend":"\u2713 Opgeslagen (nog niet ingediend)";
 if(flt!=="alle"&&flt!==r.data[0].status)flt=r.data[0].status;
 load();openId=id;
 }).catch(function(e){busy=false;$("f-err").textContent="Opslaan mislukt: "+(e.message||e)});
@@ -270,16 +271,17 @@ return'<div class="sheet"><div class="hd"><div><h1>'+esc(hname(r.hotel_id))+'</h
 +'<tr><td>Mededeling</td><td>'+esc(r.mededeling)+'</td></tr>'
 +'<tr><td>Reden voor terugstorting</td><td>'+esc(r.reden).replace(/\n/g,"<br>")+'</td></tr></table>'
 +'<div class="gm"><div><u>General Manager</u><div>'+esc(r.gm)+'</div><div class="sig"></div></div></div>'
-+'<div class="st">Status: '+ST[r.status]+(r.afgesloten_op?' · afgesloten op '+dat(r.afgesloten_op):'')+(r.betaald_op?' · uitbetaald op '+dat(r.betaald_op):'')+(r.opmerking?' · '+esc(r.opmerking):'')+'</div></div>';
++'<div class="st">Status: '+ST[r.status]+(r.afgesloten_op?' · ingediend op '+dat(r.afgesloten_op):'')+(r.betaald_op?' · uitbetaald op '+dat(r.betaald_op):'')+(r.opmerking?' · '+esc(r.opmerking):'')+'</div></div>';
 }
 function showDetail(id,keep){
 var r=R.filter(function(x){return x.id===id})[0];if(!r){if(!keep)closePanels();return}
 if(!keep){closePanels()}openId=id;$("edit").hidden=true;
 var a='<div class="acts noprint" style="margin:0 0 12px">';
 if(canEdit(r))a+='<button id="d-edit">Aanpassen</button>';
-if(r.status==="open")a+='<button class="p" id="d-close">Afsluiten</button><button class="no" id="d-del">Verwijderen</button>';
+if(r.status==="open")a+='<button class="p" id="d-close">Indienen</button><button class="no" id="d-del">Verwijderen</button>';
 if(isAdmin&&r.status==="afgesloten")a+='<label for="d-paid" style="margin:0">Betaald op</label><input id="d-paid" type="date" value="'+iso(new Date())+'" style="width:auto"><button class="ok" id="d-pay">Uitbetaald</button><input id="d-opm" placeholder="Reden weigering" maxlength="500" style="width:200px"><button class="no" id="d-rej">Weigeren</button>';
 if(isAdmin&&r.status!=="open")a+='<button id="d-reopen">Heropenen</button>';
+if(saved){a+='<span class="saved">'+esc(saved+" ("+new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit"})+")")+'</span>';saved=""}
 a+='<span class="sp"></span><button id="d-print">Afdrukken / PDF</button><button id="d-x">Sluiten</button></div><p class="err noprint" id="d-err"></p>';
 $("detail").innerHTML=a+sheet(r);$("detail").hidden=false;
 if(!keep)$("detail").scrollIntoView({behavior:"smooth",block:"start"});
@@ -288,7 +290,7 @@ function patch(id,p,msg){
 if(busy)return;busy=true;
 sb.from("refunds").update(p).eq("id",id).select().then(function(r){busy=false;
 if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error("Niet toegestaan.");
-if(msg&&flt!=="alle")flt=r.data[0].status;load();
+if(msg&&flt!=="alle")flt=r.data[0].status;saved="\u2713 Opgeslagen: "+ST[r.data[0].status].toLowerCase();load();
 }).catch(function(e){busy=false;if($("d-err"))$("d-err").textContent="Mislukt: "+(e.message||e)});
 }
 $("detail").onclick=function(e){
@@ -296,7 +298,7 @@ var t=e.target.id,r=R.filter(function(x){return x.id===openId})[0];if(!t||!r)ret
 if(t==="d-x")closePanels();
 else if(t==="d-print")window.print();
 else if(t==="d-edit")showEdit(r);
-else if(t==="d-close"){if(confirm("Refund afsluiten? Daarna kan het hotel ze niet meer wijzigen."))patch(r.id,{status:"afgesloten"},1)}
+else if(t==="d-close"){if(confirm("Refund indienen? Daarna kan het hotel ze niet meer wijzigen."))patch(r.id,{status:"afgesloten"},1)}
 else if(t==="d-pay"){var d=$("d-paid").value;if(!d){$("d-err").textContent="Kies de betaaldatum.";return}patch(r.id,{status:"uitbetaald",betaald_op:d,opmerking:""},1)}
 else if(t==="d-rej"){var m=$("d-opm").value.trim();if(!m){$("d-err").textContent="Geef een reden voor de weigering.";return}patch(r.id,{status:"geweigerd",opmerking:m},1)}
 else if(t==="d-reopen"){if(confirm("Refund heropenen? Het hotel kan ze dan weer aanpassen."))patch(r.id,{status:"open",opmerking:""},1)}
@@ -324,7 +326,7 @@ sb.from("hotel_info").upsert({hotel_id:h,info:o}).then(function(r){if(r.error)th
 // ---- Export (beheerder) ---------------------------------------------------------------
 function cell(v){var s=String(v==null?"":v);if(/^[=+\-@\t\r\n]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'}
 $("exp").onclick=function(){
-var L=filtered(),rows=[["Hotel","Datum aanvraag","Naam begunstigde","IBAN","BIC","Bedrag","Mededeling","Reden","General Manager","Status","Afgesloten op","Betaald op","Opmerking"]];
+var L=filtered(),rows=[["Hotel","Datum aanvraag","Naam begunstigde","IBAN","BIC","Bedrag","Mededeling","Reden","General Manager","Status","Ingediend op","Betaald op","Opmerking"]];
 L.forEach(function(r){rows.push([hname(r.hotel_id),dat(r.request_date),r.naam,r.iban,r.bic,+r.bedrag,r.mededeling,r.reden,r.gm,ST[r.status],dat(r.afgesloten_op),dat(r.betaald_op),r.opmerking])});
 var csv="﻿"+rows.map(function(r){return r.map(function(v){return typeof v==="number"?String(v).replace(".",","):cell(v)}).join(";")}).join("\r\n");
 var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="refunds-"+(hid?hname(hid).toLowerCase().replace(/[^a-z0-9]+/g,"-"):"alle-hotels")+"-"+flt+"-"+iso(new Date())+".csv";document.body.appendChild(a);a.click();a.remove();
@@ -345,7 +347,5 @@ load();listen();
 });
 }).catch(function(e){$("list").innerHTML='<p class="err">Laden mislukt: '+esc(e&&e.message||e)+'</p>'});
 </script>
-<div id="noaccess" hidden style="max-width:600px;margin:40px auto;padding:0 14px"><div class="card"><h2>Nog niet beschikbaar</h2><p class="hint">Deze module is in opbouw en voorlopig enkel toegankelijk voor beheerders.</p><p><a href="../home/" class="btn">&larr; Terug naar home</a></p></div></div>
-<script>/* Voorlopig enkel voor beheerders */claude.use("user").then(function(u){return u.canEdit()}).then(function(a){if(!a){document.querySelector("main").hidden=true;document.getElementById("noaccess").hidden=false}})</script>
 </body>
 </html>

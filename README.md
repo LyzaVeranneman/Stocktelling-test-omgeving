@@ -14,10 +14,17 @@ Elke module staat in een eigen map. Een aanpassing aan de ene module raakt de an
 - `stocktelling/`: de stocktelling
 - `kassa/`: kassatelling per week (bewaard bij de maandgegevens van de stocktelling)
 - `refunds/`: refunds invullen, afsluiten, uitbetalen, afdrukken volgens het refundblad en exporteren
+- `dashboard/`: overzicht Indieningen (enkel beheerders): per hotel en per maand wanneer stocktelling, kassa en refunds ingediend zijn
 - `gedeeld/`: aanmelden en Supabase (`config.js`, `supabase-adapter.js`, `supabase.min.js`), gebruikt door alle modules
 - `database/`: SQL-scripts voor Supabase: `backup.sql`, `refunds.sql`, `kassa.sql`, `controle.sql`, `herstel.sql`
 
 In de hoofdmap blijven enkel de bestanden die daar moeten staan: `index.html` (stuurt door naar `home/`), `sw.js`, `manifest.webmanifest` en de icoontjes. Het gekozen hotel wordt in de browser onthouden en geldt in elke module.
+
+## Indienen
+
+- Stocktelling en Kassa: het hotel klikt per maand op **Indienen** (twee keer, ter bevestiging). Wijzigt het nadien nog iets, dan staat er "nadien gewijzigd" en kan het opnieuw indienen. Code in `gedeeld/indienen.js`.
+- Refunds: het hotel dient elke refund apart in.
+- Alles wordt automatisch opgeslagen; de pagina toont "✓ Automatisch opgeslagen" met het tijdstip.
 
 Later koppelen aan de live omgeving: zie `KOPPELEN-AAN-LIVE.md`.
 
