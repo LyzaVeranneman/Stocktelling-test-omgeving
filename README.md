@@ -22,7 +22,7 @@ In de hoofdmap blijven enkel de bestanden die daar moeten staan: `index.html` (s
 
 ## Indienen
 
-- Stocktelling en Kassa: het hotel klikt per maand op **Indienen** (twee keer, ter bevestiging). Wijzigt het nadien nog iets, dan staat er "nadien gewijzigd" en kan het opnieuw indienen. Code in `gedeeld/indienen.js`.
+- Stocktelling en Kassa: het hotel klikt per maand op **Indienen** (twee keer, ter bevestiging). Daarna kan het hotel die maand niet meer wijzigen; de database dwingt dat af (`database/indienen.sql`). Een beheerder kan een indiening heropenen. Code in `gedeeld/indienen.js`.
 - Refunds: het hotel dient elke refund apart in.
 - Alles wordt automatisch opgeslagen; de pagina toont "✓ Automatisch opgeslagen" met het tijdstip.
 
