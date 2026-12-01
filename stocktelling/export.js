@@ -1,7 +1,7 @@
 // Export van alle ingevulde stocktelling-gegevens naar Excel (.xlsx).
 // - Tabblad "Overzicht": per hotel, maand en categorie de waardes en de indienstatus.
 // - Eén tabblad per categorie (rubriek) met alle productregels van alle maanden.
-// - Beheerder: kiest "dit hotel" of "alle hotels". Hotel: enkel het eigen hotel.
+// - Enkel voor beheerders: kiest "dit hotel" of "alle hotels". Hotels zien de export niet.
 // Het Excel-bestand wordt in de browser gemaakt (geen externe bibliotheek nodig).
 (function(){
 function $(i){return document.getElementById(i)}
@@ -106,6 +106,7 @@ return new Blob(delen.concat(cd,[eind]),{type:"application/vnd.openxmlformats-of
 
 // ---- Export maken ----
 function maak(alle){
+if(!isAdmin)return Promise.resolve();
 var st=$("xst");st.textContent="Bezig…";
 return verzamel(alle).then(function(lijst){
 var ov=[],cats={},volg=[];
@@ -132,11 +133,11 @@ window.exportExcel=maak;
 
 // ---- Knop(pen) ----
 var meta=document.querySelector(".card.meta");
-if(meta){var w=document.createElement("div");w.id="xbox";
+if(meta){var w=document.createElement("div");w.id="xbox";w.hidden=true;
 w.innerHTML='<label>Exporteren naar Excel</label><button id="xhotel">Dit hotel</button> <button id="xalle" hidden>Alle hotels</button> <span id="xst" class="hint"></span>';
 meta.appendChild(w)}
-function knoppen(){var a=$("xalle"),h=$("xhotel");if(!a||!h)return;a.hidden=!isAdmin;h.disabled=!hid;h.textContent=isAdmin?"Dit hotel":"Alle gegevens van mijn hotel"}
-document.addEventListener("click",function(e){var t=e.target&&e.target.id;if(t==="xhotel"&&hid)maak(false);else if(t==="xalle"&&isAdmin)maak(true)});
+function knoppen(){var x=$("xbox"),a=$("xalle"),h=$("xhotel");if(!x||!a||!h)return;x.hidden=!isAdmin;a.hidden=!isAdmin;h.disabled=!hid}
+document.addEventListener("click",function(e){var t=e.target&&e.target.id;if(!isAdmin)return;if(t==="xhotel"&&hid)maak(false);else if(t==="xalle"&&isAdmin)maak(true)});
 var oldShow=window.show;window.show=function(){var r=oldShow.apply(this,arguments);knoppen();return r};
 knoppen();
 })();
