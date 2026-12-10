@@ -96,11 +96,12 @@ td.fols,th.fols{background:color-mix(in srgb,#f5e33a 22%,transparent)}
 .top strong{flex:1;font-size:16px}
 a.btn{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx);text-decoration:none}
 [hidden]{display:none!important}
+.top{background:#29335c;color:#fff;border-bottom:0}.top strong{display:flex;align-items:center;gap:12px}.mark{display:inline-flex;gap:4px}.mark i{width:12px;height:12px;border-radius:50%;background:#ff5d2a}.mark i+i{background:#fff}.top .btn,.top button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;transition:background-color .15s}.top .btn:hover,.top button:hover{background:rgba(255,255,255,.16)}:focus-visible{outline:2px solid #ff5d2a;outline-offset:2px}
 </style>
 </head>
 <body>
 <div id="login" style="position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center"><div class="card" style="width:min(340px,92vw)"><h2>Aanmelden</h2><label for="le">E-mail</label><input id="le" type="email" autocomplete="username"><label for="lp" style="margin-top:8px">Wachtwoord</label><input id="lp" type="password" autocomplete="current-password"><p><button class="p" id="li">Aanmelden</button> <span id="lm" class="hint"></span></p></div></div>
-<header class="top"><div><a href="../home/" class="btn">&larr; Home</a><strong>Kassa</strong><button id="so" style="font-size:12px">Afmelden</button></div></header>
+<header class="top"><div><a href="../home/" class="btn">&larr; Home</a><strong><span class="mark" aria-hidden="true"><i></i><i></i></span>Kassa</strong><button id="so" style="font-size:12px">Afmelden</button></div></header>
 <main>
 <div class="seg" id="mode" style="display:none"><button data-mode="stock">Stocktelling</button><button data-mode="kassa">Kassa</button></div>
 <div class="months" id="hotels"></div>
