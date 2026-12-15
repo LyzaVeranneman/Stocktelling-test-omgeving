@@ -51,6 +51,9 @@ button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}button.p:h
 @media (max-width:640px){main{padding:24px 12px 32px}input,select,button{height:44px;font-size:16px}}
 .top{background:#29335c;color:#fff;border-bottom:0}.top strong{display:flex;align-items:center;gap:12px}.mark{display:inline-flex;gap:4px}.mark i{width:12px;height:12px;border-radius:50%;background:#ff5d2a}.mark i+i{background:#fff}.top .btn,.top button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#fff;transition:background-color .15s}.top .btn:hover,.top button:hover{background:rgba(255,255,255,.16)}:focus-visible{outline:2px solid #ff5d2a;outline-offset:2px}
 .tile:hover{border-color:#ff5d2a}.tile .ic{background:#fff0ea;color:#d9461a}.tile.main{position:relative;overflow:hidden;background:#29335c;border-color:#29335c;color:#fff}.tile.main:hover{border-color:#ff5d2a}.tile.main::before{content:"";position:absolute;right:-48px;top:-48px;width:176px;height:176px;border-radius:50%;background:#ff5d2a}.tile.main>*{position:relative}.tile.main .ic{background:rgba(255,255,255,.12);color:#fff}.tile.main p,.tile.main .fig .mo{color:rgba(255,255,255,.72)}.tile.main .fig{border-top-color:rgba(255,255,255,.16)}.tile.main .st{color:#fff}.tile.main .st i{background:#ff5d2a}.tile.main .st.ok i{background:#4ade80}
+/* Modules in opbouw: lichter */
+.tile.soon{opacity:.6;background:#fafbfc}.tile.soon:hover{opacity:.85}.tile.soon .ic{background:#eef0f3;color:#8a93a0}
+.tile.soon .tag{padding:2px 8px;border-radius:999px;background:#eef0f3;color:#5f6b7a;font-weight:500}
 </style>
 </head>
 <body>
@@ -61,8 +64,8 @@ button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}button.p:h
 <div class="card bar" id="hotel"><span class="hint">Laden…</span></div>
 <div class="tiles">
 <a class="tile main" href="../stocktelling/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/></svg></div><h2>Stocktelling</h2><p>Maandelijkse voorraadtelling per categorie</p><div id="sum"></div></a>
-<a class="tile" href="../kassa/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 12h5"/><path d="M16 9.5a4 4 0 1 0 0 5.2"/></svg></div><h2>Kassa</h2><p>Kassatelling per week en afdrachten</p><span class="tag">In opbouw</span></a>
-<a class="tile" href="../refunds/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></div><h2>Refunds</h2><p>Terugbetalingen invullen en opvolgen</p><span class="tag">In opbouw</span><div id="rsum" class="rs"></div></a>
+<a class="tile soon" href="../kassa/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 12h5"/><path d="M16 9.5a4 4 0 1 0 0 5.2"/></svg></div><h2>Kassa</h2><p>Kassatelling per week en afdrachten</p><span class="tag">In opbouw</span></a>
+<a class="tile soon" href="../refunds/"><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></div><h2>Refunds</h2><p>Terugbetalingen invullen en opvolgen</p><span class="tag">In opbouw</span><div id="rsum" class="rs"></div></a>
 <a class="tile" href="../dashboard/" data-admin hidden><div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></div><h2>Indieningen</h2><p>Per hotel: wanneer stocktelling, kassa en refunds ingediend zijn</p><span class="tag">Enkel beheerders</span></a>
 </div>
 </main>
